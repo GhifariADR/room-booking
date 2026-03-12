@@ -1,6 +1,7 @@
 package com.explore.securityApp.controller;
 
 import com.explore.securityApp.dto.ApiResponse;
+import com.explore.securityApp.dto.room.CreateRoomRequest;
 import com.explore.securityApp.dto.room.RoomAvailabilityRequest;
 import com.explore.securityApp.dto.room.RoomRegisterRequest;
 import com.explore.securityApp.service.RoomService;
@@ -23,6 +24,18 @@ public class RoomController {
     @PostMapping("/create")
     public ResponseEntity<ApiResponse<?>> roomRegister(@Valid @RequestBody RoomRegisterRequest request){
         return ResponseEntity.ok().body(roomService.register(request));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/update")
+    public ResponseEntity<ApiResponse<?>> updateRoom(@Valid @RequestBody CreateRoomRequest request){
+        return ResponseEntity.ok().body(roomService.updateRoom(request));
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/updateStatus/{id}")
+    public ResponseEntity<ApiResponse<?>> updateRoomStatus(@Valid @PathVariable Long id){
+        return ResponseEntity.ok().body(roomService.updateStatus(id));
     }
 
     @PostMapping("/getAvailability")

@@ -3,6 +3,7 @@ package com.explore.securityApp.service;
 import com.explore.securityApp.dto.ApiResponse;
 import com.explore.securityApp.dto.room.*;
 import com.explore.securityApp.entity.Booking;
+import com.explore.securityApp.entity.PriceInfo;
 import com.explore.securityApp.entity.Room;
 import com.explore.securityApp.enums.BookingStatus;
 import com.explore.securityApp.enums.PriceType;
@@ -10,6 +11,7 @@ import com.explore.securityApp.enums.RoomStatus;
 import com.explore.securityApp.exception.AlreadyExistException;
 import com.explore.securityApp.exception.NotFoundException;
 import com.explore.securityApp.repository.BookingRepository;
+import com.explore.securityApp.repository.PriceInfoRepository;
 import com.explore.securityApp.repository.RoomRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,8 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -27,6 +31,9 @@ public class RoomService {
 
     @Autowired
     private RoomRepository roomRepository;
+
+    @Autowired
+    private PriceInfoRepository priceInfoRepository;
 
     @Autowired
     private BookingRepository bookingRepository;
@@ -45,6 +52,46 @@ public class RoomService {
         roomRepository.save(room);
 
         return ApiResponse.success("Room successfully created", null);
+
+    }
+
+    public ApiResponse<?> updateRoom(CreateRoomRequest request){
+
+        Room room = roomRepository.findById(request.getId())
+                .orElseThrow(() -> new NotFoundException("Room not found"));
+
+        room.setName(request.getName());
+        room.setCapacity(request.getCapacity());
+
+        roomRepository.save(room);
+
+        return ApiResponse.success("Room successfully updated", null);
+
+    }
+
+    public ApiResponse<?> updateStatus(Long id){
+
+        Room room = roomRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Room not found"));
+
+        if (room.getStatus().equals(RoomStatus.AVAILABLE)){
+            throw new NotFoundException("Room failed to update, room already in available status");
+        }
+
+        List<PriceInfo> priceInfo = priceInfoRepository.findByRoom_id(room.getId());
+
+        boolean isValid =
+                priceInfo.stream().anyMatch(p -> p.getPriceType() == PriceType.WEEKDAY) &&
+                        priceInfo.stream().anyMatch(p -> p.getPriceType() == PriceType.WEEKEND);
+
+        if (!isValid){
+            throw new NotFoundException("Room failed to update, please complete price info");
+        }
+
+        room.setStatus(RoomStatus.AVAILABLE);
+        roomRepository.save(room);
+
+        return ApiResponse.success("Room successfully updated", null);
 
     }
 

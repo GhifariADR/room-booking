@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.explore</groupId>
-	<artifactId>securityApp</artifactId>
+	<artifactId>room-booking</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>securityApp</name>
-	<description>Base security for API</description>
+	<name>room-booking</name>
+	<description>room booking engine</description>
 	<url/>
 	<licenses>
 		<license/>
